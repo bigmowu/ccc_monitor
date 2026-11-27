@@ -615,6 +615,55 @@ def test_baseline_notification_exists():
         print(f"❌ 快照通知方法测试失败: {e}")
         return False
 
+def test_new_content_email_rendering():
+    """回归测试：新内容通知邮件模板可正常渲染（覆盖 other_count 未定义 bug）"""
+    print("\n🔍 测试新内容通知邮件渲染...")
+    try:
+        from simple_monitor import EmailNotifier, NEWS_TYPE_LABELS
+
+        notifier = EmailNotifier()
+        captured = {}
+
+        def fake_send(subject, html_body, timeout=30):
+            captured['subject'] = subject
+            captured['html'] = html_body
+            return True
+
+        notifier._send_email = fake_send
+
+        def make_item(title, news_type):
+            return {
+                'title': title,
+                'url': f'https://example.com/{news_type}',
+                'date': '2026-11-26',
+                'type': news_type,
+                'keywords': ['成绩', '查询'],
+                'type_label': NEWS_TYPE_LABELS[news_type],
+            }
+
+        items = [
+            make_item('2026年下半年计算机软件资格考试成绩查询通知', 'score'),
+            make_item('2026年下半年考试批次安排通告', 'policy'),
+            make_item('考试大纲发布', 'exam'),
+            make_item('其他动态新闻', 'general'),
+        ]
+
+        ok = notifier.send_new_content_notification(items, items)
+        assert ok, "通知邮件渲染/发送失败"
+        assert '出成绩了' in captured['subject'], f"邮件主题异常: {captured['subject']}"
+        assert '成绩相关 1 条' in captured['html']
+        assert '政策相关 1 条' in captured['html']
+        assert '考试相关 1 条' in captured['html']
+        assert '其他动态 1 条' in captured['html']
+
+        print(f"✅ 邮件主题: {captured['subject']}")
+        print("✅ 四类内容统计渲染正常")
+        return True
+
+    except Exception as e:
+        print(f"❌ 新内容通知邮件渲染失败: {e}")
+        return False
+
 def main():
     """运行所有测试"""
     print("=" * 60)
@@ -638,6 +687,7 @@ def main():
         ("快照-已有快照不重复通知", test_snapshot_prevents_spam),
         ("快照-只通知增量更新", test_snapshot_detects_incremental),
         ("快照通知方法存在", test_baseline_notification_exists),
+        ("新内容邮件渲染(回归)", test_new_content_email_rendering),
     ]
     
     results = []

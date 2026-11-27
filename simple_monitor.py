@@ -304,13 +304,13 @@ class EmailNotifier:
             
             # 构建有力的主题（按优先级选最激动的那个）
             if score_count > 0:
-                subject = f'� 出成绩了！（{score_count} 条更新）'
+                subject = f'🎯 出成绩了！（{score_count} 条更新）'
             elif policy_count > 0:
                 subject = f'📜 出政策了！（{policy_count} 条更新）'
             elif exam_count > 0:
                 subject = f'📋 出考试相关了！（{exam_count} 条更新）'
             else:
-                subject = f'� 出新闻了！（{len(new_items)} 条更新）'
+                subject = f'📰 出新闻了！（{len(new_items)} 条更新）'
             
             # 构建 HTML
             html = f"""
@@ -324,7 +324,8 @@ class EmailNotifier:
                 <div style="margin-top: 8px; font-size: 14px; color: #555;">
                     {f'🎯 成绩相关 {score_count} 条' if score_count > 0 else ''}
                     {f'📋 考试相关 {exam_count} 条' if exam_count > 0 else ''}
-                    {f'📜 其他动态 {other_count} 条' if other_count > 0 else ''}
+                    {f'📜 政策相关 {policy_count} 条' if policy_count > 0 else ''}
+                    {f'📰 其他动态 {general_count} 条' if general_count > 0 else ''}
                 </div>
             </div>
             
@@ -797,8 +798,8 @@ class MonitorAgent:
         logger.info(f"📧 {Config.EMAIL_SENDER} -> {Config.EMAIL_RECEIVER}")
         logger.info(f"⏰ 每 {Config.CHECK_INTERVAL // 60} 分钟检查一次")
         logger.info(f" 静默时段: 20:00 - 06:00（自动跳过）")
-        logger.info(f"� 快照机制: {'首次运行 → 建立基线快照' if self._is_first_run else f'已有快照 {len(self.seen_urls)} 条'}")
-        logger.info(f"�� 只有真正新增的内容才触发邮件通知（避免垃圾消息）")
+        logger.info(f"📸 快照机制: {'首次运行 → 建立基线快照' if self._is_first_run else f'已有快照 {len(self.seen_urls)} 条'}")
+        logger.info(f"🔔 只有真正新增的内容才触发邮件通知（避免垃圾消息）")
         
         stop_reason = "未知"
         
